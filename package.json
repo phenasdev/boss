@@ -1,0 +1,48 @@
+{
+  "name": "@phenasdev/boss",
+  "version": "0.1.0",
+  "description": "Async ACP agent-relay CLI: drive coding agents from inside a coding-agent session",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phenasdev/boss.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "boss": "dist/bin/boss.js",
+    "boss-hook": "dist/bin/boss-hook.js",
+    "bossd": "dist/bin/bossd.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "lint": "eslint src test scripts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/pack-smoke.mjs",
+    "hook-latency": "node scripts/hook-latency.mjs"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.3.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.11",
+    "eslint": "^9.39.1",
+    "globals": "^17.9.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^3.2.4"
+  }
+}
