@@ -510,6 +510,9 @@ export class Daemon {
         const deadline = Date.now() + 120_000;
         while (managed.session.sessionIdOnAgent === null) {
           if (managed.info.state === "error") throw new Error("agent failed to start");
+          if (managed.cancelRequested || managed.info.state === "cancelled") {
+            throw new Error("cancelled before agent startup completed");
+          }
           if (Date.now() > deadline) throw new Error("timed out waiting for agent startup");
           await new Promise((r) => setTimeout(r, 50));
         }
@@ -533,7 +536,11 @@ export class Daemon {
         });
       }
     } catch (err) {
-      if (managed.info.state !== "error") {
+      if (managed.cancelRequested || managed.info.state === "cancelled") {
+        managed.cancelRequested = false;
+        managed.info.state = "cancelled";
+        this.audit(managed.info.sessionId, { event: "cancelled-by-owner" });
+      } else if (managed.info.state !== "error") {
         managed.info.state = "error";
         this.pushItem(managed, "ERROR", "prompt failed", null, {
           code: "E_PROMPT",
