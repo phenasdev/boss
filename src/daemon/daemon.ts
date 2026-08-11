@@ -376,7 +376,7 @@ export class Daemon {
         });
       });
 
-    return { sessionId, agent: agentId, model, owner };
+    return { sessionId, agent: agentId, model, owner, worktreePath };
   }
 
   private createWorktree(baseCwd: string, sessionId: string): string {

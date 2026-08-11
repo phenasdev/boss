@@ -1,4 +1,6 @@
-import { rmSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { existsSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Daemon } from "../src/daemon/daemon.js";
 import type { OutboxItem, SessionInfo } from "../src/protocol/types.js";
@@ -273,6 +275,28 @@ describe("Daemon end-to-end (fake agent)", () => {
     const events = (tail.result as { events: string[] }).events;
     expect(events.length).toBeGreaterThan(0);
     expect(events.some((e) => e.includes("spawn"))).toBe(true);
+  });
+
+  it("spawn --worktree isolates the agent in a git worktree", async () => {
+    execSync("git init -q && git commit -q --allow-empty -m init", {
+      cwd: workspace,
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: "t",
+        GIT_AUTHOR_EMAIL: "t@t",
+        GIT_COMMITTER_NAME: "t",
+        GIT_COMMITTER_EMAIL: "t@t",
+      },
+    });
+    const response = await client.request("spawn", {
+      agent: "fake",
+      owner: "default",
+      worktree: true,
+    });
+    expect(response.ok).toBe(true);
+    const result = response.result as { sessionId: string; worktreePath: string };
+    expect(result.worktreePath).toContain(".boss");
+    expect(existsSync(join(result.worktreePath, ".git"))).toBe(true);
   });
 
   it("rejects unknown agents with the known list", async () => {
