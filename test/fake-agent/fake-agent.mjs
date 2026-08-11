@@ -66,7 +66,12 @@ const app = agent({ name: "fake-agent" })
     }
     if (text === "close-stdout") {
       const { closeSync } = await import("node:fs");
-      closeSync(1);
+      process.stdout.destroy();
+      try {
+        closeSync(1);
+      } catch {
+        // fd already released by destroy()
+      }
       await sleep(60_000);
     }
     if (text === "garbage") {

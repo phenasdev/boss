@@ -1,8 +1,8 @@
-import { rmSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Daemon } from "../src/daemon/daemon.js";
 import { runHook } from "../src/hook/hooks.js";
 import {
+  cleanupWorkspace,
   makeWorkspace,
   startDaemon,
   TestClient,
@@ -35,7 +35,7 @@ describe("hooks", () => {
   afterEach(() => {
     client.close();
     daemon.close();
-    rmSync(workspace, { recursive: true, force: true });
+    cleanupWorkspace(workspace);
   });
 
   it("user-prompt-submit increments the daemon's human-turn counter", async () => {
@@ -162,7 +162,7 @@ describe("hooks", () => {
       cap.restore();
       expect(cap.output()).toBe("");
     } finally {
-      rmSync(emptyWorkspace, { recursive: true, force: true });
+      cleanupWorkspace(emptyWorkspace);
     }
   });
 
@@ -177,7 +177,7 @@ describe("hooks", () => {
       offlineClient.close();
       offlineDaemon.close();
     } finally {
-      rmSync(offlineWorkspace, { recursive: true, force: true });
+      cleanupWorkspace(offlineWorkspace);
     }
   });
 });

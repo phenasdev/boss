@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +14,18 @@ export const FAKE_AGENT_PATH = join(
 
 export function makeWorkspace(): string {
   return mkdtempSync(join(tmpdir(), "boss-ws-"));
+}
+
+/**
+ * Remove a test workspace, tolerating Windows handle-release lag (EBUSY)
+ * from just-killed agent child processes.
+ */
+export function cleanupWorkspace(dir: string): void {
+  try {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    // Leftover temp dir; the OS temp cleaner will get it.
+  }
 }
 
 /** Point the registry at a fake agent for tests. */

@@ -1,9 +1,9 @@
 import { spawnSync, execSync } from "node:child_process";
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Envelope } from "../src/protocol/types.js";
-import { makeWorkspace, writeFakeRegistry } from "./helpers.js";
+import { cleanupWorkspace, makeWorkspace, writeFakeRegistry } from "./helpers.js";
 
 const BOSS_BIN = join(process.cwd(), "dist", "bin", "boss.js");
 
@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(BOSS_BIN))("CLI end-to-end (built dist, daemon auto-
       { encoding: "utf8" },
     );
     expect(shutdown.status).toBe(0);
-    rmSync(workspace, { recursive: true, force: true });
+    cleanupWorkspace(workspace);
   });
 
   function daemonPipePath(): string {

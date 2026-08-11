@@ -1,10 +1,11 @@
 import { execSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Daemon } from "../src/daemon/daemon.js";
 import type { OutboxItem, SessionInfo } from "../src/protocol/types.js";
 import {
+  cleanupWorkspace,
   makeWorkspace,
   startDaemon,
   TestClient,
@@ -32,7 +33,7 @@ describe("Daemon end-to-end (fake agent)", () => {
   afterEach(() => {
     client.close();
     daemon.close();
-    rmSync(workspace, { recursive: true, force: true });
+    cleanupWorkspace(workspace);
   });
 
   async function spawnFake(owner = "default"): Promise<string> {
