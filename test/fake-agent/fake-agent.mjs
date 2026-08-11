@@ -72,6 +72,12 @@ const app = agent({ name: "fake-agent" })
       } catch {
         // fd already released by destroy()
       }
+      if (process.platform === "win32") {
+        // Windows pipes do not signal EOF to the parent until the process
+        // exits, so a half-closed stdout is only observable at exit there.
+        await sleep(250);
+        process.exit(0);
+      }
       await sleep(60_000);
     }
     if (text === "garbage") {
